@@ -5,6 +5,26 @@ export function updateWordCount(editor) {
 }
 
 export function initializeEditing(editor, save) {
+  let savedRange = null;
+  const rememberSelection = () => {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
+      savedRange = selection.getRangeAt(0).cloneRange();
+    }
+  };
+  const restoreSelection = () => {
+    editor.focus();
+    if (savedRange) {
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(savedRange);
+    }
+  };
+  document.querySelectorAll(".tools button, .tools select").forEach(control => {
+    control.addEventListener("mousedown", rememberSelection);
+  });
+  editor.addEventListener("mouseup", rememberSelection);
+  editor.addEventListener("keyup", rememberSelection);
   editor.addEventListener("input", () => {
     save();
     updateWordCount(editor);
@@ -12,27 +32,31 @@ export function initializeEditing(editor, save) {
 
   document.querySelectorAll("[data-cmd]").forEach(button => {
     button.addEventListener("click", () => {
-      editor.focus();
+      restoreSelection();
       document.execCommand(button.dataset.cmd, false, null);
+      rememberSelection();
       save();
     });
   });
 
   document.getElementById("blockFormat").addEventListener("change", event => {
-    editor.focus();
+    restoreSelection();
     document.execCommand("formatBlock", false, event.target.value);
+    rememberSelection();
     save();
   });
 
   document.getElementById("fontSize").addEventListener("change", event => {
-    editor.focus();
+    restoreSelection();
     document.execCommand("fontSize", false, event.target.value);
+    rememberSelection();
     save();
   });
 
   document.getElementById("clearFormat").addEventListener("click", () => {
-    editor.focus();
+    restoreSelection();
     document.execCommand("removeFormat");
+    rememberSelection();
     save();
   });
 
