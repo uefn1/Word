@@ -1,21 +1,12 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Word — ドキュメントエディター</title>
-<meta name="description" content="ブラウザーで使える、Word風のシンプルな文書エディター。入力内容はこの端末に自動保存できます。">
-<style>
-:root{--blue:#185abd;--ink:#242424;--muted:#666;--line:#e3e5e8;--panel:#f7f8fa}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px "Segoe UI",Meiryo,system-ui,sans-serif;background:#f3f4f6}
-button,input,select{font:inherit}button{cursor:pointer;border:1px solid transparent;background:transparent;color:inherit;border-radius:4px;padding:7px 9px}button:hover{background:#e9edf5}button.active{background:#dce8fa;color:#124a9c}
-.topbar{height:54px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.logo{font-size:20px;font-weight:700;color:var(--blue);letter-spacing:-1px}.docname{border:1px solid transparent;padding:6px 8px;border-radius:4px;width:min(340px,35vw)}.docname:focus{outline:2px solid #9bbcf0;border-color:var(--blue)}
-.status{color:var(--muted);font-size:12px;margin-left:auto}.top-actions{display:flex;gap:6px}.primary{background:var(--blue);color:#fff;padding:8px 14px}.primary:hover{background:#104b9e}
-.ribbon{background:#fff;border-bottom:1px solid var(--line);padding:9px 16px 10px;position:sticky;top:54px;z-index:4}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:9px}.tab{padding:5px 12px}.tab.selected{color:var(--blue);border-bottom:2px solid var(--blue);border-radius:0}
-.tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.tools select{height:32px;border:1px solid var(--line);border-radius:4px;padding:0 7px;background:#fff}.tools .sep{height:25px;border-left:1px solid var(--line);margin:0 4px}.tool{min-width:32px;height:32px;font-weight:600}.tool.wide{width:auto;font-weight:400}.workspace{min-height:calc(100vh - 160px);padding:30px 16px 70px;display:flex;justify-content:center;align-items:flex-start;gap:22px}.page{width:min(816px,100%);min-height:1056px;background:white;box-shadow:0 2px 14px #00000012;padding:86px 88px;outline:none;font:16px/1.75 Calibri,"Yu Gothic",Meiryo,sans-serif;overflow-wrap:anywhere}.page:focus{box-shadow:0 2px 16px #0000001c}.page h1{font-size:2em;line-height:1.25}.page h2{font-size:1.5em}.page p{margin:0 0 12px}.page:empty:before{content:"ここに文章を入力してください";color:#a1a1a1}.side{width:190px;color:var(--muted);font-size:12px;padding-top:12px}.side strong{display:block;color:#444;margin-bottom:8px}.hint{line-height:1.7}.foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);height:30px;padding:5px 18px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between}
-@media(max-width:900px){.side{display:none}.page{padding:48px 34px;min-height:900px}.workspace{padding:16px 8px 48px}.ribbon{top:54px}.status{display:none}}
-@media print{body{background:#fff}.topbar,.ribbon,.side,.foot{display:none!important}.workspace{padding:0}.page{box-shadow:none;width:100%;min-height:0;padding:0;margin:0}}
-</style>
+<meta name="description" content="ブラウザーで使える、Word風のシンプルな文書エディター。">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -33,7 +24,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid transpar
   <button class="tool" data-cmd="bold" title="太字"><b>B</b></button><button class="tool" data-cmd="italic" title="斜体"><i>I</i></button><button class="tool" data-cmd="underline" title="下線"><u>U</u></button><button class="tool" data-cmd="strikeThrough" title="取り消し線"><s>S</s></button>
   <span class="sep"></span><button class="tool" data-cmd="justifyLeft" title="左揃え">☰</button><button class="tool" data-cmd="justifyCenter" title="中央揃え">≡</button><button class="tool" data-cmd="justifyRight" title="右揃え">☷</button>
   <button class="tool" data-cmd="insertUnorderedList" title="箇条書き">• ≡</button><button class="tool" data-cmd="insertOrderedList" title="段落番号">1. ≡</button>
-  <span class="sep"></span><button class="tool wide" data-cmd="undo">↶ 元に戻す</button><button class="tool wide" data-cmd="redo">↷ やり直し</button><button class="tool wide" id="clearFormat">書式クリア</button>
+  <span class="sep"></span><button class="tool wide" data-cmd="undo">↶ 元に戻す</button><button class="tool wide" data-cmd="redo">↷ やり直す</button><button class="tool wide" id="clearFormat">書式クリア</button>
  </div>
  <div class="tools" id="insertTools" hidden><button class="tool wide" id="linkBtn">リンクを挿入</button><button class="tool wide" id="dateBtn">日付を挿入</button><button class="tool wide" id="ruleBtn">区切り線</button></div>
  <div class="tools" id="viewTools" hidden><button class="tool wide" id="zoomOut">− 縮小</button><button class="tool wide" id="zoomIn">＋ 拡大</button><button class="tool wide" id="focusBtn">集中モード</button></div>
@@ -44,32 +35,5 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid transpar
  <aside class="side"><strong>ヒント</strong><div class="hint">テキストを選択してツールバーから書式を設定できます。<br><br>Ctrl / ⌘ + B：太字<br>Ctrl / ⌘ + I：斜体<br>Ctrl / ⌘ + U：下線</div></aside>
 </main>
 <footer class="foot"><span id="wordCount">0 単語</span><span>日本語 · 自動保存</span></footer>
-<script>
-(()=>{
-const editor=document.getElementById('editor'),name=document.getElementById('docname'),status=document.getElementById('saveStatus');
-const key='word-editor-document-v1';
-let zoom=100,focus=false;
-function count(){const t=editor.innerText.trim();const words=t.match(/[A-Za-z0-9]+|[^\s\x00-\x7F]/g)||[];document.getElementById('wordCount').textContent=words.length+' 文字・単語';}
-function save(){try{localStorage.setItem(key,JSON.stringify({name:name.value,html:editor.innerHTML}));status.textContent='保存済み';}catch(e){status.textContent='保存できません';}count();}
-try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){name.value=saved.name||name.value;editor.innerHTML=saved.html||editor.innerHTML;}}catch(e){}
-editor.addEventListener('input',save);name.addEventListener('input',save);count();
-document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>{editor.focus();document.execCommand(b.dataset.cmd,false,null);save();}));
-document.getElementById('blockFormat').addEventListener('change',e=>{editor.focus();document.execCommand('formatBlock',false,e.target.value);save();});
-document.getElementById('fontSize').addEventListener('change',e=>{editor.focus();document.execCommand('fontSize',false,e.target.value);save();});
-document.getElementById('clearFormat').onclick=()=>{editor.focus();document.execCommand('removeFormat');save();};
-function show(which){['homeTools','insertTools','viewTools'].forEach(id=>document.getElementById(id).hidden=id!==which);document.querySelectorAll('.tab').forEach(t=>t.classList.remove('selected'));}
-document.querySelector('.tab').onclick=()=>show('homeTools');
-document.getElementById('insertTab').onclick=()=>show('insertTools');document.getElementById('viewTab').onclick=()=>show('viewTools');
-document.getElementById('linkBtn').onclick=()=>{const u=prompt('リンク先URL');if(u){editor.focus();document.execCommand('createLink',false,u);save();}};
-document.getElementById('dateBtn').onclick=()=>{editor.focus();document.execCommand('insertText',false,new Intl.DateTimeFormat('ja-JP').format(new Date()));save();};
-document.getElementById('ruleBtn').onclick=()=>{editor.focus();document.execCommand('insertHorizontalRule');save();};
-document.getElementById('zoomIn').onclick=()=>{zoom=Math.min(150,zoom+10);editor.style.zoom=zoom+'%';};
-document.getElementById('zoomOut').onclick=()=>{zoom=Math.max(60,zoom-10);editor.style.zoom=zoom+'%';};
-document.getElementById('focusBtn').onclick=()=>{focus=!focus;document.querySelector('.topbar').hidden=focus;document.querySelector('.ribbon').hidden=focus;document.querySelector('.side').hidden=focus;};
-document.getElementById('printBtn').onclick=()=>window.print();
-document.getElementById('downloadBtn').onclick=()=>{const blob=new Blob(['<!doctype html><meta charset="utf-8"><title>'+name.value.replace(/[&<>"]/g,'')+'</title><style>body{max-width:800px;margin:60px auto;font:16px/1.8 Calibri,Meiryo,sans-serif}</style>'+editor.innerHTML],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(name.value||'document')+'.html';a.click();URL.revokeObjectURL(a.href);};
-document.getElementById('newBtn').onclick=()=>{if(confirm('現在の文書を空にして新規作成しますか？')){name.value='ドキュメント';editor.innerHTML='<p><br></p>';save();}};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['s','S'].includes(e.key)){e.preventDefault();save();}});
-})();
-</script>
-</body></html>
+</body>
+</html>
