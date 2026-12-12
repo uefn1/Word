@@ -1,29 +1,43 @@
 const DOCX_CDN_NOTE = "DOCX変換ライブラリを読み込めません。ネットワーク接続を確認してください。";
 
-function inlineRuns(node, inherited = {}) {
+async function inlineRuns(node, inherited = {}) {
   const api = window.docx;
   if (node.nodeType === Node.TEXT_NODE) {
     return node.nodeValue ? [new api.TextRun({ text: node.nodeValue, ...inherited })] : [];
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return [];
+  if (node.tagName === "IMG") {
+    try {
+      const response = await fetch(node.src);
+      if (!response.ok) throw new Error("画像を読み込めません");
+      const blob = await response.blob();
+      const bitmap = await createImageBitmap(blob);
+      const scale = Math.min(1, 520 / bitmap.width, 680 / bitmap.height);
+      return [new api.ImageRun({
+        data: new Uint8Array(await blob.arrayBuffer()),
+        transformation: { width: Math.max(1, Math.round(bitmap.width * scale)), height: Math.max(1, Math.round(bitmap.height * scale)) }
+      })];
+    } catch (error) {
+      return [new api.TextRun({ text: "[画像を変換できませんでした]" })];
+    }
+  }
   const style = node.getAttribute("style") || "";
   const next = { ...inherited };
   if (["B","STRONG"].includes(node.tagName)) next.bold = true;
   if (["I","EM"].includes(node.tagName)) next.italics = true;
-  if (["U"].includes(node.tagName)) next.underline = {};
+  if (node.tagName === "U") next.underline = {};
   if (["S","STRIKE","DEL"].includes(node.tagName)) next.strike = true;
   if (node.tagName === "SUP") next.superScript = true;
   if (node.tagName === "SUB") next.subScript = true;
   const color = style.match(/(?:^|;)\s*color\s*:\s*#?([0-9a-f]{6})/i);
   if (color) next.color = color[1];
-  const highlight = style.match(/(?:^|;)\s*background-color\s*:\s*#?([0-9a-f]{6})/i);
-  if (highlight) next.shading = { fill: highlight[1] };
-  return [...node.childNodes].flatMap(child => inlineRuns(child, next));
+  const children = await Promise.all([...node.childNodes].map(child => inlineRuns(child, next)));
+  return children.flat();
 }
 
-function paragraphFrom(element, api) {
+async function paragraphFrom(element, api) {
   const tag = element.tagName.toLowerCase();
-  const options = { children: [...element.childNodes].flatMap(child => inlineRuns(child)) };
+  const options = { children: (await Promise.all([...element.childNodes].map(child => inlineRuns(child)))).flat() };
   const headingMap = { h1: api.HeadingLevel.HEADING_1, h2: api.HeadingLevel.HEADING_2, h3: api.HeadingLevel.HEADING_3, h4: api.HeadingLevel.HEADING_4, h5: api.HeadingLevel.HEADING_5, h6: api.HeadingLevel.HEADING_6 };
   if (headingMap[tag]) options.heading = headingMap[tag];
   if (tag === "blockquote") options.indent = { left: 720 };
@@ -35,12 +49,23 @@ function paragraphFrom(element, api) {
 }
 
 async function convertTable(table, api) {
-  const rows = [...table.rows].map(row => new api.TableRow({
-    children: [...row.cells].map(cell => new api.TableCell({
-      children: [...cell.children].map(child => child.matches("p,h1,h2,h3,h4,h5,h6,blockquote") ? paragraphFrom(child, api) : new api.Paragraph({ children: [...child.childNodes].flatMap(node => inlineRuns(node)) })),
-      width: { size: Math.max(1, Math.floor(100 / Math.max(1, row.cells.length))), type: api.WidthType.PERCENTAGE }
-    }))
-  }));
+  const rows = [];
+  for (const row of [...table.rows]) {
+    const cells = [];
+    for (const cell of [...row.cells]) {
+      const blocks = [];
+      for (const child of [...cell.children]) {
+        if (/^(P|H1|H2|H3|H4|H5|H6|BLOCKQUOTE)$/.test(child.tagName)) blocks.push(await paragraphFrom(child, api));
+        else blocks.push(new api.Paragraph({ children: (await Promise.all([...child.childNodes].map(node => inlineRuns(node)))).flat() }));
+      }
+      if (!blocks.length) blocks.push(new api.Paragraph({ text: "" }));
+      cells.push(new api.TableCell({
+        children: blocks,
+        width: { size: Math.max(1, Math.floor(100 / Math.max(1, row.cells.length))), type: api.WidthType.PERCENTAGE }
+      }));
+    }
+    rows.push(new api.TableRow({ children: cells }));
+  }
   return new api.Table({ rows, width: { size: 100, type: api.WidthType.PERCENTAGE } });
 }
 
@@ -53,23 +78,20 @@ async function convertBlocks(container, api) {
     } else if (tag === "ul" || tag === "ol") {
       let index = 1;
       for (const item of element.children) {
-        const runs = [...item.childNodes].flatMap(node => inlineRuns(node));
+        const runs = (await Promise.all([...item.childNodes].map(node => inlineRuns(node)))).flat();
         if (tag === "ul") blocks.push(new api.Paragraph({ children: runs, bullet: { indent: 720 } }));
         else blocks.push(new api.Paragraph({ children: [new api.TextRun({ text: index++ + ". " }), ...runs], indent: { left: 360 } }));
       }
     } else if (tag === "hr") {
       blocks.push(new api.Paragraph({ text: "────────────────────────" }));
-    } else if (tag === "img") {
-      blocks.push(new api.Paragraph({ text: "[画像]" }));
     } else if (["p","div","h1","h2","h3","h4","h5","h6","blockquote"].includes(tag)) {
       if (element.querySelector(":scope > table,:scope > ul,:scope > ol")) {
         blocks.push(...await convertBlocks(element, api));
       } else {
-        blocks.push(paragraphFrom(element, api));
+        blocks.push(await paragraphFrom(element, api));
       }
     } else {
-      const nested = await convertBlocks(element, api);
-      blocks.push(...nested);
+      blocks.push(...await convertBlocks(element, api));
     }
   }
   if (!blocks.length) blocks.push(new api.Paragraph({ text: "" }));
