@@ -141,6 +141,8 @@ export function initializeToolbar(editor, name, save) {
     rememberInsertRange();
     save();
   });
+  document.getElementById("drawHighlight").addEventListener("click", () => document.getElementById("applyHighlight").click());
+  document.getElementById("drawEraser").addEventListener("click", () => document.getElementById("clearFormat").click());
 
   document.getElementById("replaceBtn").addEventListener("click", () => {
     const findText = document.getElementById("quickFind").value.trim();
