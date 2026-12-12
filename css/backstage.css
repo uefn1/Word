@@ -1,0 +1,25 @@
+.backstage{position:fixed;inset:58px 0 27px;z-index:8;background:#fff;display:flex;overflow:auto;color:#242424}
+.backstage[hidden]{display:none!important}
+.backstage-nav{width:235px;flex:0 0 235px;background:#185abd;color:#fff;padding:18px 0 20px}
+.backstage-back{display:block;width:calc(100% - 24px);margin:0 12px 22px;text-align:left;color:#fff;font-size:14px;padding:10px 12px;border-radius:0}
+.backstage-back:hover,.backstage-item:hover{background:#ffffff20}
+.backstage-nav-items{display:flex;flex-direction:column;gap:2px}
+.backstage-item{width:100%;text-align:left;color:#fff;padding:10px 26px;border-radius:0;border-left:4px solid transparent;font-size:14px}
+.backstage-item.active{background:#fff;color:#185abd;border-left-color:#f5c242;font-weight:600}
+.backstage-content{flex:1;min-width:0;padding:38px clamp(22px,6vw,84px);max-width:1050px}
+.backstage-heading{font-size:13px;color:#666;border-bottom:1px solid #e3e3e3;padding-bottom:12px;margin-bottom:30px}
+.backstage-panel h2{font-size:28px;font-weight:400;color:#333;margin:0 0 16px}
+.backstage-panel p{color:#666}
+.backstage-actions{display:flex;flex-direction:column;gap:0;max-width:650px;margin-top:24px}
+.backstage-action{display:flex;align-items:center;gap:18px;text-align:left;padding:16px 12px;border-bottom:1px solid #e6e6e6;border-radius:0}
+.backstage-action:hover{background:#f3f6fb}
+.backstage-action-icon{width:42px;height:42px;display:grid;place-items:center;background:#eaf1fb;color:#185abd;font-size:22px;border-radius:3px;flex:0 0 42px}
+.backstage-action strong{display:block;font-size:15px;font-weight:600}
+.backstage-action small,.recent-document small{display:block;color:#6a6a6a;font-size:12px;margin-top:4px}
+.recent-document{display:flex;align-items:center;gap:14px;max-width:650px;padding:16px;border:1px solid #e1e1e1;margin-top:22px}
+.recent-icon{width:36px;height:44px;background:#185abd;color:white;display:grid;place-items:center;font-size:24px;font-weight:700}
+.recent-document>div{flex:1;min-width:0}
+.recent-document button{border:1px solid #b8c7dc;color:#185abd;padding:6px 14px}
+.backstage-note{max-width:650px;background:#f5f7fa;padding:16px;margin-top:22px;color:#555;line-height:1.7}
+@media(max-width:650px){.backstage{inset:58px 0 27px}.backstage-nav{width:145px;flex-basis:145px}.backstage-item{padding:10px 12px;font-size:12px}.backstage-back{font-size:12px;padding:9px 5px}.backstage-content{padding:24px 15px}.backstage-panel h2{font-size:23px}}
+@media print{.backstage{display:none!important}}
