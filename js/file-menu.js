@@ -83,7 +83,7 @@ export function initializeFileMenu(editor, name, save) {
       const note = document.createElement("div"); note.className="backstage-note"; note.textContent="保存先: このブラウザーのローカルストレージ。文書は現在のブラウザー内に自動保存されます。"; panel.append(note);
       actions.append(action("save","文書を保存","現在の内容を保存します",save));
     } else if (view === "save") {
-      actions.append(action("▣","保存","このブラウザーに現在の文書を保存します",save));
+      actions.append(action("save","保存","このブラウザーに現在の文書を保存します",save));
     } else if (view === "saveas" || view === "export") {
       actions.append(action("download","HTMLとしてダウンロード","書式を保持したHTMLファイルを保存します",() => document.getElementById("downloadBtn").click()));
       actions.append(action("document","テキストとしてダウンロード","本文をTXTファイルとして保存します",() => {
