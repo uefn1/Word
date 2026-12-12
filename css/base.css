@@ -7,3 +7,7 @@ button{cursor:pointer;border:1px solid transparent;background:transparent;color:
 button:hover{background:#e9edf5}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #78a9ee;outline-offset:1px}
 [hidden]{display:none!important}
+
+
+/* SVG assets stored in assets/svg/ */
+.svg-icon{display:inline-block;width:16px;height:16px;vertical-align:middle;flex:0 0 auto}
