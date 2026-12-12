@@ -43,6 +43,14 @@ export function initializeToolbar(editor, name, save) {
     const count = (editor.innerText.trim().match(/[A-Za-z0-9]+|[^\s\x00-\x7F]/g) || []).length;
     alert("文字数・単語数: " + count);
   });
+  const languageSelect = document.getElementById("proofingLanguage");
+  const applyProofingLanguage = language => {
+    editor.lang = language;
+    editor.spellcheck = true;
+    languageSelect.value = language;
+  };
+  languageSelect.addEventListener("change", event => applyProofingLanguage(event.target.value));
+  applyProofingLanguage("ja");
   document.getElementById("spellcheckBtn").addEventListener("click", () => {
     editor.spellcheck = !editor.spellcheck;
     document.getElementById("spellcheckBtn").classList.toggle("active", editor.spellcheck);
