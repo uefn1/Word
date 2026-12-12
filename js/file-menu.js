@@ -1,3 +1,4 @@
+import { downloadDocx } from "./docx.js";
 export function initializeFileMenu(editor, name, save) {
   const screen = document.getElementById("backstage");
   const workspace = document.getElementById("workspace");
@@ -77,15 +78,15 @@ export function initializeFileMenu(editor, name, save) {
     if (view === "new") {
       actions.append(action("new","空白の文書","新しい文書を作成します",() => { if (confirm("現在の文書を空にして新規作成しますか？")) { name.value = "ドキュメント"; editor.innerHTML = "<p><br></p>"; save(); close(); } }));
     } else if (view === "open") {
-      actions.append(action("open","このデバイスから開く","HTML・テキストファイルを読み込みます",() => input.click()));
-      const note = document.createElement("div"); note.className="backstage-note"; note.textContent="このエディターでは、HTML・TXT・Markdownファイルを読み込めます。"; panel.append(note);
+      actions.append(action("open","このデバイスから開く","DOCX・HTML・テキストファイルを読み込みます",() => input.click()));
+      const note = document.createElement("div"); note.className="backstage-note"; note.textContent="DOCX・HTML・TXT・Markdownファイルを読み込めます。"; panel.append(note);
     } else if (view === "info") {
       const note = document.createElement("div"); note.className="backstage-note"; note.textContent="保存先: このブラウザーのローカルストレージ。文書は現在のブラウザー内に自動保存されます。"; panel.append(note);
       actions.append(action("save","文書を保存","現在の内容を保存します",save));
     } else if (view === "save") {
       actions.append(action("save","保存","このブラウザーに現在の文書を保存します",save));
     } else if (view === "saveas" || view === "export") {
-      actions.append(action("download","HTMLとしてダウンロード","書式を保持したHTMLファイルを保存します",() => document.getElementById("downloadBtn").click()));
+      actions.append(action("document","Word 文書 (.docx) として保存","Microsoft Wordで開ける形式で書き出します",() => downloadDocx(editor, name)));\n      actions.append(action("download","HTMLとしてダウンロード","書式を保持したHTMLファイルを保存します",() => document.getElementById("downloadBtn").click()));
       actions.append(action("document","テキストとしてダウンロード","本文をTXTファイルとして保存します",() => {
         const blob = new Blob([editor.innerText],{type:"text/plain;charset=utf-8"});
         const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=(name.value||"document")+".txt"; a.click(); URL.revokeObjectURL(url);
@@ -107,20 +108,50 @@ export function initializeFileMenu(editor, name, save) {
   document.querySelectorAll(".backstage-item").forEach(b => b.addEventListener("click", () => render(b.dataset.view)));
   document.getElementById("recentOpen").addEventListener("click", close);
   input.addEventListener("change", async () => {
-    const file = input.files?.[0];
-    if (!file) return;
-    const raw = await file.text();
-    if (/\.html?$/i.test(file.name) || file.type === "text/html") {
-      const doc = new DOMParser().parseFromString(raw, "text/html");
-      doc.querySelectorAll("script,iframe,object,embed,link,meta").forEach(el => el.remove());
-      editor.innerHTML = doc.body.innerHTML;
-    } else {
-      editor.replaceChildren(...raw.split(/\r?\n/).map(line => { const p=document.createElement("p"); p.textContent=line || "\u00a0"; return p; }));
+    const selectedFile = input.files?.[0];
+    if (!selectedFile) return;
+    try {
+      if (/\.docx$/i.test(selectedFile.name)) {
+        if (!window.mammoth?.convertToHtml) throw new Error("DOCX読み込みライブラリを読み込めません。ネットワーク接続を確認してください。");
+        const result = await window.mammoth.convertToHtml({ arrayBuffer: await selectedFile.arrayBuffer() });
+        const parsed = new DOMParser().parseFromString("<!doctype html><body>" + result.value + "</body>", "text/html");
+        const allowed = new Set(["P","DIV","H1","H2","H3","H4","H5","H6","BR","STRONG","B","EM","I","U","S","STRIKE","UL","OL","LI","TABLE","THEAD","TBODY","TR","TD","TH","A","IMG","BLOCKQUOTE","HR","SUP","SUB","SPAN"]);
+        parsed.body.querySelectorAll("*").forEach(el => {
+          if (!allowed.has(el.tagName)) { el.replaceWith(...el.childNodes); return; }
+          [...el.attributes].forEach(attr => {
+            const key = attr.name.toLowerCase();
+            if (key.startsWith("on") || key === "srcset" || key === "formaction") el.removeAttribute(attr.name);
+            else if (key === "href" && !/^(https?:|mailto:|#)/i.test(attr.value)) el.removeAttribute(attr.name);
+            else if (key === "src" && !(el.tagName === "IMG" && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(attr.value))) el.removeAttribute(attr.name);
+            else if (!["href","src","alt","title","colspan","rowspan","style"].includes(key)) el.removeAttribute(attr.name);
+          });
+          if (el.hasAttribute("style")) {
+            const safe = el.getAttribute("style").split(";").filter(rule => /^(color|background-color|text-align|font-weight|font-style|text-decoration)\s*:/i.test(rule.trim()) && !/url\s*\(/i.test(rule)).join(";");
+            if (safe) el.setAttribute("style", safe); else el.removeAttribute("style");
+          }
+        });
+        editor.innerHTML = parsed.body.innerHTML;
+        if (result.messages?.length) console.info("DOCX読み込み時の変換メッセージ:", result.messages);
+      } else if (/\.html?$/i.test(selectedFile.name) || selectedFile.type === "text/html") {
+        const raw = await selectedFile.text();
+        const doc = new DOMParser().parseFromString(raw, "text/html");
+        doc.querySelectorAll("script,iframe,object,embed,link,meta").forEach(el => el.remove());
+        doc.body.querySelectorAll("*").forEach(el => [...el.attributes].forEach(attr => {
+          if (attr.name.toLowerCase().startsWith("on") || (["href","src"].includes(attr.name.toLowerCase()) && /^\s*javascript:/i.test(attr.value))) el.removeAttribute(attr.name);
+        }));
+        editor.innerHTML = doc.body.innerHTML;
+      } else {
+        const raw = await selectedFile.text();
+        editor.replaceChildren(...raw.split(/\r?\n/).map(line => { const p=document.createElement("p"); p.textContent=line || "\u00a0"; return p; }));
+      }
+      name.value = selectedFile.name.replace(/\.[^.]+$/, "") || "ドキュメント";
+      save();
+      close();
+    } catch (error) {
+      alert("ファイルを開けませんでした: " + error.message);
+    } finally {
+      input.value = "";
     }
-    name.value = file.name.replace(/\.[^.]+$/, "") || "ドキュメント";
-    save();
-    input.value = "";
-    close();
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !screen.hidden) close(); });
 }
