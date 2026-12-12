@@ -1,0 +1,17 @@
+.ribbon{background:#eeeeee;border-bottom:1px solid #cfd4dc;padding:0 18px 8px;position:sticky;top:58px;z-index:4;box-shadow:0 2px 4px #00000008}
+.tabs{height:39px;display:flex;align-items:stretch;gap:3px;border-bottom:1px solid #d1d1d1;margin-bottom:7px;background:var(--tab-strip);overflow-x:auto;overscroll-behavior-x:contain}
+.tab{position:relative;flex:0 0 auto;border-radius:0;padding:7px 16px;color:#185abd;background:transparent}
+.tab.selected{color:#185abd;background:var(--ribbon);font-weight:600}
+.tab.selected:after{content:"";position:absolute;bottom:-1px;left:8px;right:8px;height:3px;background:var(--blue);border-radius:3px 3px 0 0}
+.tools{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;min-height:72px;background:var(--ribbon);color:#242424}
+.ribbon-group{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 13px 0;border-right:1px solid #e0e3e8;min-height:66px}
+.ribbon-group:first-child{padding-left:3px}
+.group-controls{display:flex;align-items:center;gap:3px;min-height:31px;flex-wrap:wrap}
+.group-label{font-size:11px;color:#737b86;line-height:18px}
+.tools select{height:30px;min-width:0;border:1px solid #cbd1d9;border-radius:3px;padding:0 7px;background:#fff;color:#303741;font-size:13px}
+.font-group select:first-child{width:125px}
+.font-group select:last-child{width:58px}
+.tools label{font-size:12px;color:#242424;margin-right:6px}
+.tool{min-width:33px;height:32px;font-weight:600;border-radius:3px}
+.tool.wide{width:auto;font-weight:400;padding:6px 10px}
+.tool.active{background:#dce8f8;border-color:#9bb9e5}
