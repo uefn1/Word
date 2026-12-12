@@ -1,67 +1,61 @@
 export function initializeToolbar(editor, name, save) {
   const tabButtons = Array.from(document.querySelectorAll(".tabs .tab"));
-  const panels = {
-    home: document.getElementById("homeTools"),
-    insert: document.getElementById("insertTools"),
-    view: document.getElementById("viewTools")
-  };
-  const tabKeys = ["home", "insert", "view"];
-
-  function activateTab(key) {
-    Object.entries(panels).forEach(([panelKey, panel]) => {
-      panel.hidden = panelKey !== key;
-    });
-    tabButtons.forEach((button, index) => {
-      const selected = tabKeys[index] === key;
+  const panels = Array.from(document.querySelectorAll(".tools[role='tabpanel']"));
+  function activateTab(panelId) {
+    panels.forEach(panel => { panel.hidden = panel.id !== panelId; });
+    tabButtons.forEach(button => {
+      const selected = button.dataset.panel === panelId;
       button.classList.toggle("selected", selected);
       button.setAttribute("aria-selected", String(selected));
-      button.setAttribute("tabindex", selected ? "0" : "-1");
+      button.tabIndex = selected ? 0 : -1;
     });
   }
-
-  tabButtons.forEach((button, index) => {
-    button.type = "button";
-    button.addEventListener("click", () => activateTab(tabKeys[index]));
-  });
-  activateTab("home");
-
+  tabButtons.forEach(button => button.addEventListener("click", () => activateTab(button.dataset.panel)));
+  activateTab("homeTools");
   let zoom = 100;
-  document.getElementById("zoomIn").addEventListener("click", () => {
-    zoom = Math.min(150, zoom + 10);
+  const updateZoom = () => {
     editor.style.zoom = zoom + "%";
+    document.getElementById("zoomLevel").textContent = zoom + "%";
+    document.getElementById("footerZoom").textContent = zoom + "%";
+  };
+  document.getElementById("zoomIn").addEventListener("click", () => { zoom = Math.min(160, zoom + 10); updateZoom(); });
+  document.getElementById("zoomOut").addEventListener("click", () => { zoom = Math.max(60, zoom - 10); updateZoom(); });
+  document.getElementById("focusBtn").addEventListener("click", () => document.body.classList.toggle("focus-mode"));
+  document.getElementById("pageOrientation").addEventListener("change", e => editor.classList.toggle("landscape", e.target.value === "landscape"));
+  document.getElementById("pageMargins").addEventListener("change", e => {
+    editor.style.padding = ({normal:"85px 88px",narrow:"48px 52px",wide:"105px 120px"})[e.target.value];
   });
-  document.getElementById("zoomOut").addEventListener("click", () => {
-    zoom = Math.max(60, zoom - 10);
-    editor.style.zoom = zoom + "%";
+  document.getElementById("wordCountBtn").addEventListener("click", () => {
+    const count = (editor.innerText.trim().match(/[A-Za-z0-9]+|[^\s\x00-\x7F]/g) || []).length;
+    alert("文字数・単語数: " + count);
   });
-
-  let focusMode = false;
-  document.getElementById("focusBtn").addEventListener("click", () => {
-    focusMode = !focusMode;
-    document.querySelector(".topbar").hidden = focusMode;
-    document.querySelector(".ribbon").hidden = focusMode;
-    document.querySelectorAll(".side").forEach(side => side.hidden = focusMode);
+  document.getElementById("spellcheckBtn").addEventListener("click", () => {
+    editor.spellcheck = !editor.spellcheck;
+    document.getElementById("spellcheckBtn").classList.toggle("active", editor.spellcheck);
   });
-
+  const find = () => {
+    const q = document.getElementById("quickFind").value.trim();
+    if (!q) return;
+    editor.focus();
+    if (!window.find(q, false, false, true, false, false, false)) alert("「" + q + "」は見つかりませんでした。");
+  };
+  document.getElementById("findBtn").addEventListener("click", find);
+  document.getElementById("quickFind").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
+  document.getElementById("insertPageBreak").addEventListener("click", () => {
+    editor.focus();
+    document.execCommand("insertHTML", false, '<div style="break-before:page"></div><p><br></p>');
+    save();
+  });
   document.getElementById("printBtn").addEventListener("click", () => window.print());
   document.getElementById("downloadBtn").addEventListener("click", () => {
-    const safeTitle = name.value.replace(/[&<>"]/g, "");
-    const html = '<!doctype html><meta charset="utf-8"><title>' + safeTitle +
-      '</title><style>body{max-width:800px;margin:60px auto;font:16px/1.8 Calibri,Meiryo,sans-serif}</style>' +
-      editor.innerHTML;
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = (name.value || "document") + ".html";
-    link.click();
+    const title = name.value.replace(/[&<>"]/g, "");
+    const html = '<!doctype html><meta charset="utf-8"><title>' + title + '</title><style>body{max-width:800px;margin:60px auto;font:16px/1.8 Calibri,Meiryo,sans-serif}</style>' + editor.innerHTML;
+    const url = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
+    const a = document.createElement("a"); a.href = url; a.download = (name.value || "document") + ".html"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-
   document.getElementById("newBtn").addEventListener("click", () => {
     if (!confirm("現在の文書を空にして新規作成しますか？")) return;
-    name.value = "ドキュメント";
-    editor.innerHTML = "<p><br></p>";
-    save();
+    name.value = "ドキュメント"; editor.innerHTML = "<p><br></p>"; save();
   });
 }
