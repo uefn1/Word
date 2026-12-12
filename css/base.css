@@ -1,0 +1,9 @@
+:root{--blue:#185abd;--ink:#242424;--line:#d9dde3;--ribbon:#f3f3f3;--tab-strip:#e7e7e7}
+*{box-sizing:border-box}
+html{min-width:320px;min-height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-width:320px;min-height:100vh;color:var(--ink);font:14px "Segoe UI",Meiryo,system-ui,sans-serif;background:#f0f1f3}
+button,input,select{font:inherit;max-width:100%}
+button{cursor:pointer;border:1px solid transparent;background:transparent;color:inherit;border-radius:3px;padding:7px 9px}
+button:hover{background:#e9edf5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #78a9ee;outline-offset:1px}
+[hidden]{display:none!important}
