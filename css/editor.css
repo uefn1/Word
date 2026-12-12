@@ -9,3 +9,7 @@
 .foot-right{margin-left:auto;white-space:nowrap}
 body.focus-mode .topbar,body.focus-mode .ribbon{display:none}
 body.focus-mode .workspace{padding-top:18px}
+
+.page table{border-collapse:collapse;width:100%;margin:14px 0;table-layout:fixed}
+.page td,.page th{border:1px solid #777;padding:7px;min-width:30px}
+.page img{max-width:100%;height:auto}
