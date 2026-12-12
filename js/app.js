@@ -1,7 +1,7 @@
 (()=> {
 const editor=document.getElementById('editor'),name=document.getElementById('docname'),status=document.getElementById('saveStatus');
 const key='word-editor-document-v1';let zoom=100,focus=false;
-function count(){const t=editor.innerText.trim();const words=t.match(/[A-Za-z0-9]+|[^\\s\\x00-\\x7F]/g)||[];document.getElementById('wordCount').textContent=words.length+' 文字・単語';}
+function count(){const t=editor.innerText.trim();const words=t.match(/[A-Za-z0-9]+|[^\s\x00-\x7F]/g)||[];document.getElementById('wordCount').textContent=words.length+' 文字・単語';}
 function save(){try{localStorage.setItem(key,JSON.stringify({name:name.value,html:editor.innerHTML}));status.textContent='保存済み';}catch(e){status.textContent='保存できません';}count();}
 try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){name.value=saved.name||name.value;editor.innerHTML=saved.html||editor.innerHTML;}}catch(e){}
 editor.addEventListener('input',save);name.addEventListener('input',save);count();
