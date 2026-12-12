@@ -35,9 +35,10 @@ export function initializeFileMenu(editor, name, save) {
     const button = document.createElement("button");
     button.className = "backstage-action";
     button.type = "button";
-    const glyph = document.createElement("span");
-    glyph.className = "backstage-action-icon";
-    glyph.textContent = icon;
+    const glyph = document.createElement("img");
+    glyph.className = "svg-icon backstage-action-icon";
+    glyph.src = `assets/svg/${icon}.svg`;
+    glyph.alt = "";
     const text = document.createElement("span");
     const strong = document.createElement("strong");
     strong.textContent = title;
@@ -74,25 +75,25 @@ export function initializeFileMenu(editor, name, save) {
       return;
     }
     if (view === "new") {
-      actions.append(action("＋","空白の文書","新しい文書を作成します",() => { if (confirm("現在の文書を空にして新規作成しますか？")) { name.value = "ドキュメント"; editor.innerHTML = "<p><br></p>"; save(); close(); } }));
+      actions.append(action("new","空白の文書","新しい文書を作成します",() => { if (confirm("現在の文書を空にして新規作成しますか？")) { name.value = "ドキュメント"; editor.innerHTML = "<p><br></p>"; save(); close(); } }));
     } else if (view === "open") {
-      actions.append(action("▣","このデバイスから開く","HTML・テキストファイルを読み込みます",() => input.click()));
+      actions.append(action("open","このデバイスから開く","HTML・テキストファイルを読み込みます",() => input.click()));
       const note = document.createElement("div"); note.className="backstage-note"; note.textContent="このエディターでは、HTML・TXT・Markdownファイルを読み込めます。"; panel.append(note);
     } else if (view === "info") {
       const note = document.createElement("div"); note.className="backstage-note"; note.textContent="保存先: このブラウザーのローカルストレージ。文書は現在のブラウザー内に自動保存されます。"; panel.append(note);
-      actions.append(action("↻","文書を保存","現在の内容を保存します",save));
+      actions.append(action("save","文書を保存","現在の内容を保存します",save));
     } else if (view === "save") {
       actions.append(action("▣","保存","このブラウザーに現在の文書を保存します",save));
     } else if (view === "saveas" || view === "export") {
-      actions.append(action("↓","HTMLとしてダウンロード","書式を保持したHTMLファイルを保存します",() => document.getElementById("downloadBtn").click()));
-      actions.append(action("T","テキストとしてダウンロード","本文をTXTファイルとして保存します",() => {
+      actions.append(action("download","HTMLとしてダウンロード","書式を保持したHTMLファイルを保存します",() => document.getElementById("downloadBtn").click()));
+      actions.append(action("document","テキストとしてダウンロード","本文をTXTファイルとして保存します",() => {
         const blob = new Blob([editor.innerText],{type:"text/plain;charset=utf-8"});
         const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=(name.value||"document")+".txt"; a.click(); URL.revokeObjectURL(url);
       }));
     } else if (view === "print") {
-      actions.append(action("▤","印刷","印刷プレビューを開きます",() => window.print()));
+      actions.append(action("print","印刷","印刷プレビューを開きます",() => window.print()));
     } else if (view === "share") {
-      actions.append(action("↗","リンクをコピー","このエディターのURLをコピーします",() => navigator.clipboard?.writeText(location.href)));
+      actions.append(action("share","リンクをコピー","このエディターのURLをコピーします",() => navigator.clipboard?.writeText(location.href)));
       const note = document.createElement("div"); note.className="backstage-note"; note.textContent="文書そのものを共有するには、名前を付けて保存からファイルを書き出してください。"; panel.append(note);
     } else if (view === "account") {
       const note = document.createElement("div"); note.className="backstage-note"; note.textContent="このエディターはMicrosoftアカウントには接続していません。"; panel.append(note);
