@@ -13,6 +13,8 @@ export function initializeToolbar(editor, name, save) {
   tabButtons.forEach(button => button.addEventListener("click", () => activateTab(button.dataset.panel)));
   activateTab("homeTools");
   document.getElementById("saveNow").addEventListener("click", save);
+  document.getElementById("findInRibbon").addEventListener("click", () => { document.getElementById("quickFind").focus(); });
+  document.getElementById("fontFamily").addEventListener("change", event => { editor.focus(); document.execCommand("fontName", false, event.target.value); save(); });
   document.getElementById("fileSave").addEventListener("click", save);
   document.getElementById("fileNew").addEventListener("click", () => document.getElementById("newBtn").click());
   document.getElementById("fileDownload").addEventListener("click", () => document.getElementById("downloadBtn").click());
