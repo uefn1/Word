@@ -71,24 +71,50 @@ export function initializeEditing(editor, save) {
 }
 
 export function initializeInsertTools(editor, save) {
+  let savedRange = null;
+  const rememberSelection = () => {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
+      savedRange = selection.getRangeAt(0).cloneRange();
+    }
+  };
+  const restoreSelection = () => {
+    editor.focus();
+    if (savedRange) {
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(savedRange);
+    }
+  };
+
+  document.querySelectorAll("#insertTools button").forEach(button => {
+    button.addEventListener("mousedown", rememberSelection);
+  });
+  editor.addEventListener("mouseup", rememberSelection);
+  editor.addEventListener("keyup", rememberSelection);
+  editor.addEventListener("input", rememberSelection);
+
   document.getElementById("linkBtn").addEventListener("click", () => {
     const url = prompt("リンク先URL");
     if (url) {
-      editor.focus();
+      restoreSelection();
       document.execCommand("createLink", false, url);
+      rememberSelection();
       save();
     }
   });
 
   document.getElementById("dateBtn").addEventListener("click", () => {
-    editor.focus();
+    restoreSelection();
     document.execCommand("insertText", false, new Intl.DateTimeFormat("ja-JP").format(new Date()));
+    rememberSelection();
     save();
   });
 
   document.getElementById("ruleBtn").addEventListener("click", () => {
-    editor.focus();
+    restoreSelection();
     document.execCommand("insertHorizontalRule");
+    rememberSelection();
     save();
   });
 }
