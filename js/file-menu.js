@@ -74,7 +74,7 @@ export function initializeFileMenu(editor, name, save) {
       return;
     }
     if (view === "new") {
-      actions.append(action("＋","空白の文書","新しい文書を作成します",() => { document.getElementById("newBtn").click(); close(); }));
+      actions.append(action("＋","空白の文書","新しい文書を作成します",() => { if (confirm("現在の文書を空にして新規作成しますか？")) { name.value = "ドキュメント"; editor.innerHTML = "<p><br></p>"; save(); close(); } }));
     } else if (view === "open") {
       actions.append(action("▣","このデバイスから開く","HTML・テキストファイルを読み込みます",() => input.click()));
       const note = document.createElement("div"); note.className="backstage-note"; note.textContent="このエディターでは、HTML・TXT・Markdownファイルを読み込めます。"; panel.append(note);
