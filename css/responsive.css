@@ -1,0 +1,47 @@
+@media(max-width:1000px){
+ .topbar{padding-left:12px;padding-right:12px;gap:8px}
+ .doc-heading{gap:5px;min-width:0;max-width:30%}
+ .docname{width:160px}
+ .save-state{display:none}
+ .top-actions button{font-size:11px;padding:7px}
+ .ribbon{padding-left:10px;padding-right:10px}
+ .ribbon-group{padding-left:8px;padding-right:8px}
+ .workspace{padding-left:12px;padding-right:12px}
+ .page{padding-left:64px;padding-right:64px}
+}
+@media(max-width:700px){
+ .topbar{gap:7px;padding:7px 9px}
+ .word-mark{width:29px;flex-basis:29px}
+ .doc-heading{flex:1;max-width:none}
+ .docname{width:100%;font-size:14px}
+ .top-search{display:none}
+ .top-actions{margin-left:0}
+ .top-actions button{padding:6px 8px}
+ .top-actions button:nth-child(2){display:none}
+ .ribbon{top:58px;padding:0 7px 7px}
+ .tabs{height:38px;gap:0}
+ .tab{padding:7px 12px}
+ .tools{min-height:64px}
+ .ribbon-group{min-height:60px;padding:3px 7px 0}
+ .group-controls{gap:2px}
+ .workspace{min-height:calc(100vh - 175px);padding:14px 7px 48px}
+ .page{width:100%;min-height:900px;padding:42px 25px;font-size:15px}
+ .page.landscape{width:100%;min-height:700px}
+ .foot{gap:12px;padding-left:10px;padding-right:10px}
+}
+@media(max-width:420px){
+ .topbar{flex-wrap:wrap}
+ .doc-heading{min-width:0}
+ .top-actions{margin-left:auto}
+ .top-actions button{font-size:10px;padding:6px}
+ .ribbon-group{max-width:100%}
+ .tools select{max-width:125px}
+ .foot{gap:8px;font-size:10px}
+ .foot-right{margin-left:auto}
+}
+@media print{
+ body{background:#fff}
+ .topbar,.ribbon,.foot{display:none!important}
+ .workspace{padding:0;min-height:0;overflow:visible}
+ .page{box-shadow:none;width:100%;min-height:0;padding:0;margin:0}
+}
