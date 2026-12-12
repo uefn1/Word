@@ -1,14 +1,47 @@
-:root{--blue:#185abd;--ink:#242424;--muted:#666;--line:#e3e5e8}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px "Segoe UI",Meiryo,system-ui,sans-serif;background:#f3f4f6}
-button,input,select{font:inherit}button{cursor:pointer;border:1px solid transparent;background:transparent;color:inherit;border-radius:4px;padding:7px 9px}button:hover{background:#e9edf5}button.active{background:#dce8fa;color:#124a9c}
-.topbar{height:54px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.logo{font-size:20px;font-weight:700;color:var(--blue);letter-spacing:-1px}.docname{border:1px solid transparent;padding:6px 8px;border-radius:4px;width:min(340px,35vw)}.docname:focus{outline:2px solid #9bbcf0;border-color:var(--blue)}
-.status{color:var(--muted);font-size:12px;margin-left:auto}.top-actions{display:flex;gap:6px}.primary{background:var(--blue);color:#fff;padding:8px 14px}.primary:hover{background:#104b9e}
-.ribbon{background:#fff;border-bottom:1px solid var(--line);padding:9px 16px 10px;position:sticky;top:54px;z-index:4}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:9px}.tab{padding:5px 12px}.tab.selected{color:var(--blue);border-bottom:2px solid var(--blue);border-radius:0}
-.tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.tools select{height:32px;border:1px solid var(--line);border-radius:4px;padding:0 7px;background:#fff}.tools .sep{height:25px;border-left:1px solid var(--line);margin:0 4px}.tool{min-width:32px;height:32px;font-weight:600}.tool.wide{width:auto;font-weight:400}
-.workspace{min-height:calc(100vh - 160px);padding:30px 16px 70px;display:flex;justify-content:center;align-items:flex-start;gap:22px}.page{width:min(816px,100%);min-height:1056px;background:white;box-shadow:0 2px 14px #00000012;padding:86px 88px;outline:none;font:16px/1.75 Calibri,"Yu Gothic",Meiryo,sans-serif;overflow-wrap:anywhere}.page:focus{box-shadow:0 2px 16px #0000001c}.page h1{font-size:2em;line-height:1.25}.page h2{font-size:1.5em}.page p{margin:0 0 12px}.page:empty:before{content:"ここに文章を入力してください";color:#a1a1a1}
-.side{width:190px;color:var(--muted);font-size:12px;padding-top:12px}.side strong{display:block;color:#444;margin-bottom:8px}.hint{line-height:1.7}.foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);height:30px;padding:5px 18px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between}
-@media(max-width:900px){.side{display:none}.page{padding:48px 34px;min-height:900px}.workspace{padding:16px 8px 48px}.ribbon{top:54px}.status{display:none}}
-@media print{body{background:#fff}.topbar,.ribbon,.side,.foot{display:none!important}.workspace{padding:0}.page{box-shadow:none;width:100%;min-height:0;padding:0;margin:0}}
-/* hidden 属性のツールパネルを確実に非表示にする */
+:root{--blue:#185abd;--ink:#242424;--muted:#666;--line:#d8dce2;--ribbon:#f7f8fa}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px "Segoe UI",Meiryo,system-ui,sans-serif;background:#eef0f3}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid transparent;background:transparent;color:inherit;border-radius:4px;padding:7px 9px}
+button:hover{background:#e8edf5}
+button:focus-visible,select:focus-visible{outline:2px solid #7aa7e8;outline-offset:1px}
+button.active{background:#dce8fa;color:#124a9c}
+.topbar{height:58px;background:#fff;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{width:30px;height:34px;display:grid;place-items:center;background:#185abd;color:#fff;border-radius:3px;font-size:23px;font-weight:750;letter-spacing:-2px;padding-right:2px}
+.title-area{display:flex;align-items:center;gap:16px;min-width:0}
+.docname{border:1px solid transparent;padding:7px 9px;border-radius:4px;width:min(300px,35vw);font-size:15px}
+.docname:hover{border-color:var(--line)}
+.docname:focus{outline:2px solid #9bbcf0;border-color:var(--blue)}
+.status{color:#5c6570;font-size:12px;white-space:nowrap}
+.cloud-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#26a269;margin-right:7px}
+.top-actions{display:flex;gap:7px;margin-left:auto;align-items:center}
+.top-actions button{padding:8px 12px;border:1px solid #d9dde4;background:#fff}
+.top-actions button:hover{background:#f4f6f9}
+.top-actions .primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:8px 17px}
+.top-actions .primary:hover{background:#104b9e}
+.ribbon{background:#fff;border-bottom:1px solid #cfd4dc;padding:0 20px 10px;position:sticky;top:58px;z-index:4;box-shadow:0 2px 4px #00000008}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);height:39px;align-items:stretch;margin-bottom:8px}
+.tab{padding:7px 17px;border-radius:0;color:#424850;position:relative}
+.tab.selected{color:var(--blue);font-weight:600}
+.tab.selected:after{content:"";position:absolute;bottom:-1px;left:9px;right:9px;height:3px;background:var(--blue);border-radius:3px 3px 0 0}
+.tools{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;min-height:76px}
+.ribbon-group{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:3px 12px 0;border-right:1px solid #e2e5e9;min-height:68px}
+.ribbon-group:first-child{padding-left:0}
+.group-controls{display:flex;align-items:center;gap:3px;min-height:40px}
+.group-label{font-size:11px;color:#737b86;line-height:19px}
+.tools select{height:31px;border:1px solid #cbd1d9;border-radius:3px;padding:0 8px;background:#fff;color:#343a40}
+.style-group select:first-child{width:130px}
+.style-group select:last-child{width:57px}
+.tool{min-width:34px;height:33px;font-weight:600;border-radius:3px}
+.tool.wide{width:auto;font-weight:400;padding:6px 10px}
+.workspace{min-height:calc(100vh - 190px);padding:28px 18px 70px;display:flex;justify-content:center;align-items:flex-start}
+.page{width:min(816px,100%);min-height:1056px;background:#fff;box-shadow:0 1px 5px #17202b24,0 8px 24px #17202b12;padding:86px 88px;outline:none;font:16px/1.75 Calibri,"Yu Gothic",Meiryo,sans-serif;overflow-wrap:anywhere}
+.page:focus{box-shadow:0 1px 5px #17202b24,0 8px 24px #17202b18}
+.page h1{font-size:2em;line-height:1.25}
+.page h2{font-size:1.5em}
+.page p{margin:0 0 12px}
+.page:empty:before{content:"ここに文章を入力してください";color:#a1a1a1}
+.foot{position:fixed;bottom:0;left:0;right:0;background:#185abd;color:#fff;height:27px;padding:5px 18px;font-size:11px;display:flex;justify-content:space-between;z-index:6}
+@media(max-width:700px){.topbar{padding:0 10px;gap:8px}.title-area{gap:4px;flex:1}.docname{width:min(170px,38vw)}.status{display:none}.top-actions{gap:3px}.top-actions button{padding:7px 8px;font-size:12px}.ribbon{padding-left:10px;padding-right:10px}.ribbon-group{padding-left:7px;padding-right:7px}.workspace{padding:14px 7px 48px}.page{padding:42px 25px;min-height:900px}.tools{gap:2px}}
+@media print{body{background:#fff}.topbar,.ribbon,.foot{display:none!important}.workspace{padding:0}.page{box-shadow:none;width:100%;min-height:0;padding:0;margin:0}}
 .tools[hidden]{display:none}
