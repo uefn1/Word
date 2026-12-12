@@ -1,24 +1,29 @@
 export function initializeToolbar(editor, name, save) {
-  const tabs = [
-    [".tab", "homeTools"],
-    ["#insertTab", "insertTools"],
-    ["#viewTab", "viewTools"]
-  ];
+  const tabButtons = Array.from(document.querySelectorAll(".tabs .tab"));
+  const panels = {
+    home: document.getElementById("homeTools"),
+    insert: document.getElementById("insertTools"),
+    view: document.getElementById("viewTools")
+  };
+  const tabKeys = ["home", "insert", "view"];
 
-  function showTools(activeId) {
-    ["homeTools", "insertTools", "viewTools"].forEach(id => {
-      document.getElementById(id).hidden = id !== activeId;
+  function activateTab(key) {
+    Object.entries(panels).forEach(([panelKey, panel]) => {
+      panel.hidden = panelKey !== key;
     });
-    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("selected"));
-    const activeTab = activeId === "homeTools"
-      ? document.querySelector(".tab")
-      : document.getElementById(activeId === "insertTools" ? "insertTab" : "viewTab");
-    activeTab.classList.add("selected");
+    tabButtons.forEach((button, index) => {
+      const selected = tabKeys[index] === key;
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-selected", String(selected));
+      button.setAttribute("tabindex", selected ? "0" : "-1");
+    });
   }
 
-  tabs.forEach(([selector, panel]) => {
-    document.querySelector(selector).addEventListener("click", () => showTools(panel));
+  tabButtons.forEach((button, index) => {
+    button.type = "button";
+    button.addEventListener("click", () => activateTab(tabKeys[index]));
   });
+  activateTab("home");
 
   let zoom = 100;
   document.getElementById("zoomIn").addEventListener("click", () => {
@@ -39,7 +44,6 @@ export function initializeToolbar(editor, name, save) {
   });
 
   document.getElementById("printBtn").addEventListener("click", () => window.print());
-
   document.getElementById("downloadBtn").addEventListener("click", () => {
     const safeTitle = name.value.replace(/[&<>"]/g, "");
     const html = '<!doctype html><meta charset="utf-8"><title>' + safeTitle +
@@ -51,7 +55,7 @@ export function initializeToolbar(editor, name, save) {
     link.href = url;
     link.download = (name.value || "document") + ".html";
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
   document.getElementById("newBtn").addEventListener("click", () => {
