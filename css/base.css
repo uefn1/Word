@@ -11,3 +11,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 /* SVG assets stored in assets/svg/ */
 .svg-icon{display:inline-block;width:16px;height:16px;vertical-align:middle;flex:0 0 auto}
+
+/* External SVG icon sizing and contrast */
+.quick-access .svg-icon{filter:brightness(0) invert(1)}
+.top-search>.svg-icon{filter:brightness(0) saturate(100%) invert(35%) sepia(8%) saturate(500%)}
+.top-actions .primary .svg-icon{filter:brightness(0) saturate(100%) invert(22%) sepia(73%) saturate(1100%) hue-rotate(194deg)}
+.backstage-action-icon{width:42px;height:42px;padding:10px;object-fit:contain;background:#eaf1fb;color:#185abd;border-radius:3px;flex:0 0 42px}
+.tools .svg-icon{width:16px;height:16px}
