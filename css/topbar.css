@@ -1,0 +1,14 @@
+.topbar{min-height:58px;background:#185abd;color:#e5e9f0;display:flex;align-items:center;gap:13px;padding:7px 20px;border-bottom:1px solid #124a9d;position:sticky;top:0;z-index:5}
+.word-mark{flex:0 0 31px;display:grid;place-items:center;width:31px;height:35px;border-radius:3px;background:#f0f0f0;color:#185abd;text-decoration:none;font-size:25px;font-weight:750;letter-spacing:-2px;padding-right:2px}
+.doc-heading{display:flex;align-items:center;gap:13px;min-width:180px;max-width:34%}
+.docname{border:1px solid transparent;border-radius:3px;padding:7px 8px;width:min(230px,22vw);min-width:0;font-size:15px;background:transparent;color:#e5e9f0}
+.docname:hover,.docname:focus{border-color:#a9c4ec;background:#2466bf}
+.save-state{font-size:11px;color:#d7e1f0;white-space:nowrap}
+.top-search{height:34px;display:flex;align-items:center;gap:6px;border:1px solid #6f98d1;border-radius:4px;background:#f5f7fb;padding:0 6px;max-width:350px;min-width:130px;flex:1;margin:0 auto}
+.top-search>span{font-size:21px;color:#626a73}
+.top-search input{border:0;outline:none!important;min-width:0;width:100%;flex:1}
+.top-search button{font-size:12px;padding:4px 7px;color:#4d5661;white-space:nowrap}
+.top-actions{display:flex;align-items:center;gap:5px;margin-left:auto;white-space:nowrap}
+.top-actions button{border:1px solid #8eadd8;background:transparent;color:#e5e9f0;padding:7px 10px;font-size:12px}
+.top-actions .primary{background:#f0f0f0;border-color:#f0f0f0;color:#185abd;padding:8px 15px}
+.top-actions .primary:hover{background:#dfe7f2}
