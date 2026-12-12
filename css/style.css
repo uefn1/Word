@@ -10,3 +10,5 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid transpar
 .side{width:190px;color:var(--muted);font-size:12px;padding-top:12px}.side strong{display:block;color:#444;margin-bottom:8px}.hint{line-height:1.7}.foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);height:30px;padding:5px 18px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between}
 @media(max-width:900px){.side{display:none}.page{padding:48px 34px;min-height:900px}.workspace{padding:16px 8px 48px}.ribbon{top:54px}.status{display:none}}
 @media print{body{background:#fff}.topbar,.ribbon,.side,.foot{display:none!important}.workspace{padding:0}.page{box-shadow:none;width:100%;min-height:0;padding:0;margin:0}}
+/* hidden 属性のツールパネルを確実に非表示にする */
+.tools[hidden]{display:none}
