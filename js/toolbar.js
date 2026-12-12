@@ -53,6 +53,120 @@ export function initializeToolbar(editor, name, save) {
   };
   document.getElementById("findBtn").addEventListener("click", find);
   document.getElementById("quickFind").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
+  let insertRange = null;
+  const rememberInsertRange = () => {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
+      insertRange = selection.getRangeAt(0).cloneRange();
+    }
+  };
+  const restoreInsertRange = () => {
+    editor.focus();
+    if (!insertRange) return;
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(insertRange);
+  };
+  editor.addEventListener("mouseup", rememberInsertRange);
+  editor.addEventListener("keyup", rememberInsertRange);
+  editor.addEventListener("input", rememberInsertRange);
+
+  document.getElementById("insertTable").addEventListener("click", () => {
+    const rows = Number(prompt("行数を入力してください（1〜20）", "3"));
+    if (!Number.isInteger(rows) || rows < 1 || rows > 20) return;
+    const cols = Number(prompt("列数を入力してください（1〜10）", "3"));
+    if (!Number.isInteger(cols) || cols < 1 || cols > 10) return;
+    const table = document.createElement("table");
+    table.setAttribute("border", "1");
+    for (let r = 0; r < rows; r++) {
+      const tr = table.insertRow();
+      for (let c = 0; c < cols; c++) {
+        const cell = tr.insertCell();
+        cell.innerHTML = "&nbsp;";
+      }
+    }
+    restoreInsertRange();
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount) {
+      const range = selection.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(table);
+      range.setStartAfter(table);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    } else editor.append(table);
+    rememberInsertRange();
+    save();
+  });
+
+  const imageInput = document.getElementById("imageFileInput");
+  document.getElementById("insertImage").addEventListener("click", () => imageInput.click());
+  imageInput.addEventListener("change", () => {
+    const file = imageInput.files && imageInput.files[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      restoreInsertRange();
+      const image = document.createElement("img");
+      image.src = reader.result;
+      image.alt = file.name;
+      image.style.maxWidth = "100%";
+      const selection = window.getSelection();
+      if (selection && selection.rangeCount) {
+        const range = selection.getRangeAt(0);
+        range.deleteContents();
+        range.insertNode(image);
+        range.setStartAfter(image);
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      } else editor.append(image);
+      rememberInsertRange();
+      save();
+      imageInput.value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("textColor").addEventListener("input", event => {
+    restoreInsertRange();
+    document.execCommand("foreColor", false, event.target.value);
+    rememberInsertRange();
+    save();
+  });
+  document.getElementById("applyHighlight").addEventListener("click", () => {
+    restoreInsertRange();
+    document.execCommand("hiliteColor", false, document.getElementById("highlightColor").value);
+    rememberInsertRange();
+    save();
+  });
+
+  document.getElementById("replaceBtn").addEventListener("click", () => {
+    const findText = document.getElementById("quickFind").value.trim();
+    if (!findText) {
+      alert("検索する文字列を入力してください。");
+      return;
+    }
+    const replaceText = prompt("「" + findText + "」を何に置き換えますか？", findText);
+    if (replaceText === null) return;
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let replaced = 0;
+    nodes.forEach(node => {
+      if (!node.parentElement.closest("script,style")) {
+        const source = node.nodeValue;
+        const escaped = findText.replace(/[.*+?^${}()|[\]\\]/g, "\\  document.getElementById("insertPageBreak").addEventListener("click", () => {");
+        const regex = new RegExp(escaped, "g");
+        const next = source.replace(regex, () => { replaced++; return replaceText; });
+        if (next !== source) node.nodeValue = next;
+      }
+    });
+    save();
+    alert(replaced + " 箇所を置換しました。");
+  });
+
   document.getElementById("insertPageBreak").addEventListener("click", () => {
     editor.focus();
     document.execCommand("insertHTML", false, '<div style="break-before:page"></div><p><br></p>');
