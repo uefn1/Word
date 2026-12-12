@@ -86,7 +86,8 @@ export function initializeFileMenu(editor, name, save) {
     } else if (view === "save") {
       actions.append(action("save","保存","このブラウザーに現在の文書を保存します",save));
     } else if (view === "saveas" || view === "export") {
-      actions.append(action("document","Word 文書 (.docx) として保存","Microsoft Wordで開ける形式で書き出します",() => downloadDocx(editor, name)));\n      actions.append(action("download","HTMLとしてダウンロード","書式を保持したHTMLファイルを保存します",() => document.getElementById("downloadBtn").click()));
+      actions.append(action("document","Word 文書 (.docx) として保存","Microsoft Wordで開ける形式で書き出します",() => downloadDocx(editor, name)));
+      actions.append(action("download","HTMLとしてダウンロード","書式を保持したHTMLファイルを保存します",() => document.getElementById("downloadBtn").click()));
       actions.append(action("document","テキストとしてダウンロード","本文をTXTファイルとして保存します",() => {
         const blob = new Blob([editor.innerText],{type:"text/plain;charset=utf-8"});
         const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=(name.value||"document")+".txt"; a.click(); URL.revokeObjectURL(url);
