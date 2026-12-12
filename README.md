@@ -1,12 +1,15 @@
 # Word
 
-ブラウザー上で動作する、Word風の日本語文書エディターです。HTML・CSS・JavaScriptを別ファイルに分離した静的サイトで、ビルド工程なしでGitHub Pagesに公開できます。
+ブラウザー上で動作する、Word風の日本語文書エディターです。HTML・CSS・JavaScriptを分離し、JavaScriptは機能ごとのES Modulesとして管理しています。ビルド工程なしでGitHub Pagesに公開できます。
 
 ## ファイル構成
 
-- `index.html` — 画面構造
+- `index.html` — 画面構造と各アセットの読み込み
 - `css/style.css` — デザインとレイアウト
-- `js/app.js` — 編集機能と自動保存
+- `js/app.js` — アプリケーション初期化
+- `js/editor.js` — 本文編集・書式・挿入操作
+- `js/storage.js` — ブラウザー内への保存・復元
+- `js/toolbar.js` — ツールバー、表示倍率、印刷、ダウンロード
 
 ## 機能
 
@@ -18,7 +21,7 @@
 
 ## GitHub Pages
 
-既存のGitHub Pages設定をそのまま利用できます。ルートの `index.html` が `css/style.css` と `js/app.js` を読み込みます。
+既存のGitHub Pages設定をそのまま利用できます。ルートの `index.html` がCSSとJavaScriptモジュールを読み込みます。GitHub Pages上のES Modules読み込みには `type="module"` を使用しています。
 
 ## 注意
 
