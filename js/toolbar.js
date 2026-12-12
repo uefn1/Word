@@ -157,9 +157,9 @@ export function initializeToolbar(editor, name, save) {
     nodes.forEach(node => {
       if (!node.parentElement.closest("script,style")) {
         const source = node.nodeValue;
-        const escaped = findText.replace(/[.*+?^${}()|[\]\\]/g, "\\  document.getElementById("insertPageBreak").addEventListener("click", () => {");
-        const regex = new RegExp(escaped, "g");
-        const next = source.replace(regex, () => { replaced++; return replaceText; });
+        const parts = source.split(findText);
+        if (parts.length > 1) replaced += parts.length - 1;
+        const next = parts.join(replaceText);
         if (next !== source) node.nodeValue = next;
       }
     });
