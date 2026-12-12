@@ -1,0 +1,125 @@
+export function initializeFileMenu(editor, name, save) {
+  const screen = document.getElementById("backstage");
+  const workspace = document.getElementById("workspace");
+  const ribbon = document.querySelector(".ribbon");
+  const topbar = document.querySelector(".topbar");
+  const heading = document.getElementById("backstageHeading");
+  const panel = document.getElementById("backstagePanel");
+  const fileTab = document.querySelector('[data-panel="fileTools"]');
+  const input = document.getElementById("openDocumentInput");
+
+  const close = () => {
+    screen.hidden = true;
+    workspace.hidden = false;
+    ribbon.hidden = false;
+    topbar.hidden = false;
+    fileTab.classList.remove("selected");
+    fileTab.setAttribute("aria-selected", "false");
+    document.querySelector('[data-panel="homeTools"]').classList.add("selected");
+    document.querySelector('[data-panel="homeTools"]').setAttribute("aria-selected", "true");
+    document.querySelectorAll(".tools[role='tabpanel']").forEach(p => { p.hidden = p.id !== "homeTools"; });
+  };
+  const show = () => {
+    screen.hidden = false;
+    workspace.hidden = true;
+    heading.textContent = "ホーム";
+    render("home");
+    document.querySelectorAll(".tabs .tab").forEach(b => {
+      const active = b === fileTab;
+      b.classList.toggle("selected", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".tools[role='tabpanel']").forEach(p => p.hidden = true);
+  };
+  const action = (icon, title, detail, callback) => {
+    const button = document.createElement("button");
+    button.className = "backstage-action";
+    button.type = "button";
+    const glyph = document.createElement("span");
+    glyph.className = "backstage-action-icon";
+    glyph.textContent = icon;
+    const text = document.createElement("span");
+    const strong = document.createElement("strong");
+    strong.textContent = title;
+    const small = document.createElement("small");
+    small.textContent = detail;
+    text.append(strong, small);
+    button.append(glyph, text);
+    button.addEventListener("click", callback);
+    return button;
+  };
+  const render = view => {
+    panel.replaceChildren();
+    document.querySelectorAll(".backstage-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+    const titles = {home:"ホーム",new:"新規",open:"開く",info:"情報",save:"保存",saveas:"名前を付けて保存",print:"印刷",share:"共有",export:"エクスポート",account:"アカウント",options:"オプション"};
+    heading.textContent = titles[view] || "ファイル";
+    const h = document.createElement("h2");
+    h.textContent = titles[view] || "ファイル";
+    panel.append(h);
+    const actions = document.createElement("div");
+    actions.className = "backstage-actions";
+    if (view === "home") {
+      const p = document.createElement("p");
+      p.textContent = "最近使ったドキュメント";
+      panel.append(p);
+      const recent = document.createElement("div");
+      recent.className = "recent-document";
+      recent.innerHTML = '<span class="recent-icon">W</span><div><strong></strong><small>このブラウザーに保存されています</small></div>';
+      recent.querySelector("strong").textContent = name.value || "ドキュメント1";
+      const open = document.createElement("button");
+      open.textContent = "開く";
+      open.addEventListener("click", close);
+      recent.append(open);
+      panel.append(recent);
+      return;
+    }
+    if (view === "new") {
+      actions.append(action("＋","空白の文書","新しい文書を作成します",() => { document.getElementById("newBtn").click(); close(); }));
+    } else if (view === "open") {
+      actions.append(action("▣","このデバイスから開く","HTML・テキストファイルを読み込みます",() => input.click()));
+      const note = document.createElement("div"); note.className="backstage-note"; note.textContent="このエディターでは、HTML・TXT・Markdownファイルを読み込めます。"; panel.append(note);
+    } else if (view === "info") {
+      const note = document.createElement("div"); note.className="backstage-note"; note.textContent="保存先: このブラウザーのローカルストレージ。文書は現在のブラウザー内に自動保存されます。"; panel.append(note);
+      actions.append(action("↻","文書を保存","現在の内容を保存します",save));
+    } else if (view === "save") {
+      actions.append(action("▣","保存","このブラウザーに現在の文書を保存します",save));
+    } else if (view === "saveas" || view === "export") {
+      actions.append(action("↓","HTMLとしてダウンロード","書式を保持したHTMLファイルを保存します",() => document.getElementById("downloadBtn").click()));
+      actions.append(action("T","テキストとしてダウンロード","本文をTXTファイルとして保存します",() => {
+        const blob = new Blob([editor.innerText],{type:"text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=(name.value||"document")+".txt"; a.click(); URL.revokeObjectURL(url);
+      }));
+    } else if (view === "print") {
+      actions.append(action("▤","印刷","印刷プレビューを開きます",() => window.print()));
+    } else if (view === "share") {
+      actions.append(action("↗","リンクをコピー","このエディターのURLをコピーします",() => navigator.clipboard?.writeText(location.href)));
+      const note = document.createElement("div"); note.className="backstage-note"; note.textContent="文書そのものを共有するには、名前を付けて保存からファイルを書き出してください。"; panel.append(note);
+    } else if (view === "account") {
+      const note = document.createElement("div"); note.className="backstage-note"; note.textContent="このエディターはMicrosoftアカウントには接続していません。"; panel.append(note);
+    } else if (view === "options") {
+      const note = document.createElement("div"); note.className="backstage-note"; note.textContent="編集内容はブラウザーのローカルストレージに自動保存されます。ブラウザーのデータを消去すると保存内容も削除される場合があります。"; panel.append(note);
+    }
+    panel.append(actions);
+  };
+  fileTab.addEventListener("click", show);
+  document.getElementById("backToDocument").addEventListener("click", close);
+  document.querySelectorAll(".backstage-item").forEach(b => b.addEventListener("click", () => render(b.dataset.view)));
+  document.getElementById("recentOpen").addEventListener("click", close);
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const raw = await file.text();
+    if (/\.html?$/i.test(file.name) || file.type === "text/html") {
+      const doc = new DOMParser().parseFromString(raw, "text/html");
+      doc.querySelectorAll("script,iframe,object,embed,link,meta").forEach(el => el.remove());
+      editor.innerHTML = doc.body.innerHTML;
+    } else {
+      editor.replaceChildren(...raw.split(/\r?\n/).map(line => { const p=document.createElement("p"); p.textContent=line || "\u00a0"; return p; }));
+    }
+    name.value = file.name.replace(/\.[^.]+$/, "") || "ドキュメント";
+    save();
+    input.value = "";
+    close();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !screen.hidden) close(); });
+}
