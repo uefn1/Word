@@ -1,0 +1,11 @@
+.workspace{min-height:calc(100vh - 196px);padding:27px 16px 70px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}
+.page{flex:0 0 auto;width:min(816px,100%);min-width:0;min-height:1056px;background:#fff;box-shadow:0 1px 5px #17202b20,0 8px 24px #17202b12;padding:85px 88px;outline:none;font:16px/1.75 Calibri,"Yu Gothic",Meiryo,sans-serif;overflow-wrap:anywhere;word-break:normal}
+.page:focus{box-shadow:0 1px 5px #17202b20,0 8px 24px #17202b18}
+.page h1{font-size:2em;line-height:1.25}
+.page h2{font-size:1.5em}
+.page p{margin:0 0 12px}
+.page.landscape{width:min(1056px,100%);min-height:816px}
+.foot{position:fixed;bottom:0;left:0;right:0;background:#f3f3f3;color:#505050;border-top:1px solid #dedede;min-height:27px;padding:5px 17px;font-size:11px;display:flex;align-items:center;gap:25px;z-index:6}
+.foot-right{margin-left:auto;white-space:nowrap}
+body.focus-mode .topbar,body.focus-mode .ribbon{display:none}
+body.focus-mode .workspace{padding-top:18px}
