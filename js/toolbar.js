@@ -12,6 +12,18 @@ export function initializeToolbar(editor, name, save) {
   }
   tabButtons.forEach(button => button.addEventListener("click", () => activateTab(button.dataset.panel)));
   activateTab("homeTools");
+  document.getElementById("saveNow").addEventListener("click", save);
+  document.getElementById("fileSave").addEventListener("click", save);
+  document.getElementById("fileNew").addEventListener("click", () => document.getElementById("newBtn").click());
+  document.getElementById("fileDownload").addEventListener("click", () => document.getElementById("downloadBtn").click());
+  document.getElementById("filePrint").addEventListener("click", () => window.print());
+  document.getElementById("themeDefault").addEventListener("click", () => { editor.style.fontFamily = '"Calibri", "Yu Gothic", Meiryo, sans-serif'; });
+  document.getElementById("themeSerif").addEventListener("click", () => { editor.style.fontFamily = '"Yu Mincho", "MS PMincho", serif'; });
+  document.getElementById("insertToc").addEventListener("click", () => { editor.focus(); document.execCommand("insertHTML", false, '<h2>目次</h2><p>見出しを設定すると、ここに目次を作成できます。</p>'); save(); });
+  document.getElementById("insertFootnote").addEventListener("click", () => { editor.focus(); document.execCommand("insertHTML", false, '<sup>[1]</sup>'); save(); });
+  document.getElementById("mailMergeInfo").addEventListener("click", () => alert("差し込み印刷の編集機能は今後追加予定です。"));
+  document.getElementById("helpShortcuts").addEventListener("click", () => alert("Ctrl+B: 太字\nCtrl+I: 斜体\nCtrl+U: 下線\nCtrl+S: 保存\nCtrl+F: 検索"));
+  document.getElementById("aboutEditor").addEventListener("click", () => alert("Wordのデスクトップ版UIを参考にしたブラウザー文書エディターです。"));
   let zoom = 100;
   const updateZoom = () => {
     editor.style.zoom = zoom + "%";
