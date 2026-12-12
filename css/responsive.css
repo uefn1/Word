@@ -1,26 +1,28 @@
-@media(max-width:1000px){
- .topbar{padding-left:12px;padding-right:12px;gap:8px}
- .doc-heading{gap:5px;min-width:0;max-width:30%}
- .docname{width:160px}
+@media(max-width:1100px){
+ .topbar{padding-left:10px;padding-right:10px;gap:7px}
+ .doc-heading{gap:5px;min-width:0;max-width:28%}
+ .docname{width:150px}
  .save-state{display:none}
- .top-actions button{font-size:11px;padding:7px}
- .ribbon{padding-left:10px;padding-right:10px}
- .ribbon-group{padding-left:8px;padding-right:8px}
+ .top-actions button{font-size:11px;padding:6px 8px}
+ .quick-access{padding-right:5px}
+ .ribbon{padding-left:8px;padding-right:8px}
+ .ribbon-group{padding-left:7px;padding-right:7px}
  .workspace{padding-left:12px;padding-right:12px}
  .page{padding-left:64px;padding-right:64px}
 }
 @media(max-width:700px){
- .topbar{gap:7px;padding:7px 9px}
+ .topbar{gap:6px;padding:7px 8px}
  .word-mark{width:29px;flex-basis:29px}
+ .quick-access{display:none}
  .doc-heading{flex:1;max-width:none}
  .docname{width:100%;font-size:14px}
  .top-search{display:none}
  .top-actions{margin-left:0}
  .top-actions button{padding:6px 8px}
  .top-actions button:nth-child(2){display:none}
- .ribbon{top:58px;padding:0 7px 7px}
+ .ribbon{top:58px;padding:0 6px 7px}
  .tabs{height:38px;gap:0}
- .tab{padding:7px 12px}
+ .tab{padding:7px 11px;font-size:12px}
  .tools{min-height:64px}
  .ribbon-group{min-height:60px;padding:3px 7px 0}
  .group-controls{gap:2px}
